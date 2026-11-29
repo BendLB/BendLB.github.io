@@ -2178,7 +2178,8 @@ textarea.code{width:100%;height:110px;background:#0b1220;color:#bfe;border:1px s
     cam.dpr = dpr;
     const box = document.getElementById('echo').getBoundingClientRect(); cam.vw = box.width || window.innerWidth; cam.vh = box.height || window.innerHeight; cam.ox = box.left; cam.oy = box.top;
     cv.width = Math.round(cam.vw * dpr); cv.height = Math.round(cam.vh * dpr);
-    cv.style.width = cam.vw + 'px'; cv.style.height = cam.vh + 'px';
+    // le canevas suit toujours l'écran (CSS 100 %) : même si une taille arrive en retard, rien ne déborde
+    cv.style.width = '100%'; cv.style.height = '100%';
     cam.s = Math.min(cam.vw / (11.6 * TS), cam.vh / (15.8 * TS));
     cam.s = Math.max(.8, Math.min(cam.s, 2.6));
     const nr = Math.min(2, Math.max(1, cam.s * dpr));
@@ -4027,6 +4028,14 @@ textarea.code{width:100%;height:110px;background:#0b1220;color:#bfe;border:1px s
 (function () {
   const E = window.E, G = E.G, UI = E.UI;
   E.resize(); addEventListener('resize', () => { E.resize(); });
+  // iPhone (icône d'écran d'accueil, rotation, retour d'une autre appli) : la taille de l'écran change parfois
+  // sans événement « resize », ou après lui. On revérifie à chaque image et après chaque changement connu.
+  const echoEl = document.getElementById('echo');
+  const tailleChangee = () => Math.abs(echoEl.clientWidth - E.cam.vw) > 1 || Math.abs(echoEl.clientHeight - E.cam.vh) > 1;
+  const plusTard = () => { for (const ms of [50, 250, 600, 1200]) setTimeout(() => { if (tailleChangee()) E.resize(); }, ms); };
+  addEventListener('orientationchange', plusTard); addEventListener('pageshow', plusTard); addEventListener('focus', plusTard);
+  if (window.visualViewport) visualViewport.addEventListener('resize', plusTard);
+  if (window.ResizeObserver) new ResizeObserver(() => { if (tailleChangee()) E.resize(); }).observe(echoEl);
   let last = performance.now(), acc = 0, saveT = 0, slowN = 0;
   const STEP = 1 / 60;
   let errN = 0, bgN = 0;
@@ -4037,6 +4046,7 @@ textarea.code{width:100%;height:110px;background:#0b1220;color:#bfe;border:1px s
   }
   function tick(now) {
     let dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (tailleChangee()) E.resize();
     const paused = !!UI.open || document.hidden;
     if (G.W && (G.mode === 'play' || G.mode === 'dead') && !paused) {
       UI.readKeys();
@@ -4056,6 +4066,7 @@ textarea.code{width:100%;height:110px;background:#0b1220;color:#bfe;border:1px s
   let awayT = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { E.save(); awayT = performance.now(); return; }
+    plusTard();
     if (awayT && performance.now() - awayT > 1500 && G.W && G.mode === 'play' && !UI.open && (G.W.sealed || G.W.boss || G.W.rift)) UI.pause();
     awayT = 0;
   });
