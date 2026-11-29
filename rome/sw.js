@@ -1,5 +1,5 @@
 /* Hors ligne : l'appli et les données en cache dès l'installation ; les tuiles de carte vues sont gardées (au plus 800). */
-const VERSION = 'roma-v1';
+const VERSION = 'roma-v2';
 const TUILES = 'roma-tuiles';
 const COQUILLE = ['./', 'index.html', 'css/style.css', 'js/app.js', 'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',
   'data/lieux.json', 'data/programme.json', 'data/trajets.json', 'data/pratique.json', 'manifest.webmanifest',
