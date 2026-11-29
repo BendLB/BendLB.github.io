@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1d1220">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Roma">
+<meta name="description" content="Notre week-end à Rome, du 11 au 13 décembre 2026.">
+<title>Roma · 11–13 décembre</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icone-192.png">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="barre" id="barre" hidden>
+  <button class="retour" id="retour" type="button" aria-label="Retour à la page précédente">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Retour</span>
+  </button>
+  <div class="barre-titres">
+    <nav class="ariane" id="ariane" aria-label="Fil d'Ariane"></nav>
+    <h1 class="barre-titre" id="titre"></h1>
+  </div>
+</header>
+
+<main id="contenu" tabindex="-1"></main>
+
+<nav class="onglets" aria-label="Navigation principale">
+  <a href="#/" data-onglet="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Accueil</a>
+  <a href="#/programme" data-onglet="programme"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Programme</a>
+  <a href="#/carte" data-onglet="carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Carte</a>
+  <a href="#/lieux" data-onglet="lieux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Lieux</a>
+  <a href="#/pratique" data-onglet="pratique"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Pratique</a>
+</nav>
+
+<div class="modale" id="modale" hidden role="dialog" aria-modal="true" aria-labelledby="modale-titre">
+  <div class="modale-tete">
+    <div><h2 id="modale-titre"></h2><p id="modale-info"></p></div>
+    <button type="button" class="fermer" id="modale-fermer" aria-label="Fermer la carte">✕</button>
+  </div>
+  <div class="modale-carte" id="modale-carte"></div>
+  <div class="modale-pied" id="modale-pied"></div>
+</div>
+
+<noscript><p style="padding:20px">Ce guide a besoin de JavaScript.</p></noscript>
+<script src="vendor/leaflet/leaflet.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>

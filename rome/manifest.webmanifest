@@ -1,0 +1,16 @@
+{
+  "name": "Roma · 11–13 décembre",
+  "short_name": "Roma",
+  "description": "Notre week-end à Rome à quatre.",
+  "lang": "fr",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d1220",
+  "theme_color": "#1d1220",
+  "icons": [
+    {"src": "img/icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "img/icone-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "img/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
