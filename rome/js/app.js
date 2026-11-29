@@ -30,7 +30,8 @@ const fDuree = (min, mode) => {
 const fDans = ms => { const m = Math.round(ms / 60000); return m <= 0 ? 'maintenant' : m < 60 ? `dans ${m} min` : `dans ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
 const MODES = {pied: 'À pied', taxi: 'Taxi', train: 'Train', metro: 'Métro'};
 const TYPES = {vol: 'Vol', visite: 'Visite', repas: 'À table', pause: 'Pause', info: 'Note', trajet: 'Trajet'};
-const CATS = {monument: 'Monument', musee: 'Musée', chemin: 'En chemin', quartier: 'Quartier', resto: 'Table', hotel: 'Hôtel', transport: 'Transport'};
+const CATS = {monument: 'Monument', musee: 'Musée', chemin: 'En chemin', quartier: 'Quartier', resto: 'Table', adresse: 'Adresse', hotel: 'Hôtel', transport: 'Transport'};
+const sousTitre = l => l.genre || CATS[l.cat];
 const COULEUR_JOUR = {jeudi: '#7d8a96', vendredi: '#c0392b', samedi: '#2f6f9f', dimanche: '#7a4fa0'};
 
 /* ---------- liens vers Plans ---------- */
@@ -175,7 +176,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modale').hidde
    Morceaux communs
    ===================================================================== */
 const lieuMini = id => { const l = LIEUX[id]; return `<div class="lieu-mini">
-  <a class="nom" href="#/lieu/${id}">${esc(l.nom)}<small>${esc(CATS[l.cat])}</small></a>
+  <a class="nom" href="#/lieu/${id}">${esc(l.nom)}<small>${esc(sousTitre(l))}</small></a>
   <a class="plans" href="${plansLieu(l)}" target="_blank" rel="noopener" aria-label="Ouvrir ${esc(l.nom)} dans Plans">${ICO.plans}Plans</a></div>`; };
 const premierJour = id => (PASSAGES[id] || []).find(p => !p.label)?.jour.id || (PASSAGES[id] || [])[0]?.jour.id;
 const lienEtape = (j, i) => `#/programme/${j.id}/${i}`;
@@ -186,7 +187,7 @@ function corpsEtape(j, i, v, lienTitre = true) {
   const e = j.etapes[i];
   const x = v ? {type: e.type, qui: e.qui, ...e.variantes[v - 1]} : e;
   const t = x.trajet && TRAJETS[x.trajet];
-  const type = t ? MODES[t.mode] : TYPES[x.type];
+  const type = t && x.type === 'trajet' ? MODES[t.mode] : TYPES[x.type];
   let h = `<div class="type">${esc(type)}${x.qui ? ` · <span class="qui">${esc(x.qui)}</span>` : ''}</div>
     <h3>${lienTitre ? `<a href="${lienEtape(j, i)}">${esc(x.titre)}</a>` : esc(x.titre)}</h3>`;
   if (x.texte) h += `<p class="texte">${esc(x.texte)}</p>`;
@@ -198,6 +199,8 @@ function corpsEtape(j, i, v, lienTitre = true) {
     h += `<div class="boutons" style="margin-top:10px">${btnItin(t)}</div>`;
   }
   if (x.lieux && x.lieux.length) h += `<div class="lieux-mini">${x.lieux.map(lieuMini).join('')}</div>`;
+  if (x.tables && x.tables.length) h += `<h4 class="sous-liste">Autres tables possibles</h4><div class="lieux-mini">${x.tables.map(lieuMini).join('')}</div>`;
+  if (x.adresses && x.adresses.length) h += `<h4 class="sous-liste">Adresses sympas à côté</h4><div class="lieux-mini">${x.adresses.map(lieuMini).join('')}</div>`;
   return h;
 }
 function htmlVariantes(e) {
@@ -272,9 +275,9 @@ function carteJours(etatJour) {
   return `<div class="bloc jours">${JOURS.filter(j => !j.prologue).map(j => {
     const n = +j.date.slice(8);
     const cls = etatJour ? etatJour(j) : '';
-    const sous = cls === 'passe' ? 'Déjà vécu !' : cls === 'ajd' ? 'Aujourd’hui' : j.chapo.split(/[.:]/)[0];
+    const sous = cls === 'passe' ? 'Terminé' : cls === 'ajd' ? 'Aujourd’hui' : '';
     return `<a class="jour ${cls}" href="#/programme/${j.id}"><div class="date"><span>${j.court}</span><b>${n}</b></div>
-      <div><h3>${esc(j.titre.replace(/^\w+, /, '').replace(/^./, c => c.toUpperCase()))}</h3><p>${esc(sous)}</p></div><span class="fl" aria-hidden="true">›</span></a>`;
+      <div><h3>${esc(j.resume)}</h3>${sous ? `<p>${esc(sous)}</p>` : ''}</div><span class="fl" aria-hidden="true">›</span></a>`;
   }).join('')}</div>`;
 }
 function friseJour(j) {
@@ -292,13 +295,13 @@ PAGES.accueil = () => {
   let h = `<header class="heros ${ph === 'avant' ? '' : 'compact'}">${CIEL}<div class="heros-contenu">`;
   if (ph === 'avant') {
     h += `<div class="sur">Week-end à quatre · 11–13 déc. 2026</div><h1 class="roma">Roma</h1>
-      <p class="accroche">Trois jours, deux hôtels, une ville qu’on n’a jamais fini de visiter.</p>
+      <p class="accroche">Benoît, Astrid, Léonard et Mélissa.</p>
       <div class="rebours" role="timer" aria-label="Temps avant le départ"><div><b id="rj">–</b><span>jours</span></div><div><b id="rh">–</b><span>heures</span></div><div><b id="rm">–</b><span>minutes</span></div></div>
       <a class="cta" href="#/programme/vendredi"><span>Le programme de vendredi<small>Arrivée, Monti, la Doria Pamphilj</small></span><span class="fl" aria-hidden="true">→</span></a>`;
   } else if (ph === 'pendant') {
     const num = JOURS.filter(x => !x.prologue).indexOf(j) + 1;
     h += `<div class="sur">Jour ${num} sur 3 · ${esc(DATE_LONGUE(j))}</div><h1 class="roma">Roma</h1>
-      <p class="accroche">${esc({vendredi: 'On y est ! Valises au Domus, et direction Monti.', samedi: 'Soleil couché vers 16 h 40 : on garde Trevi pour la tombée de la nuit.', dimanche: 'Dernier jour : Ostie, puis l’avion. On profite.'}[j.id])}</p>`;
+      <p class="accroche">${esc({vendredi: 'Arrivée à Fiumicino à 11:15, puis Monti.', samedi: 'Coucher du soleil vers 16:40 : Trevi s’illumine juste après.', dimanche: 'Ostia Antica, puis le vol de 18:05.'}[j.id])}</p>`;
   } else {
     h += `<div class="sur">11–13 décembre 2026</div><h1 class="roma">Grazie, Roma</h1><p class="accroche">Le week-end est fini ; le guide reste là pour les souvenirs.</p>`;
   }
@@ -319,12 +322,12 @@ PAGES.accueil = () => {
     h += friseJour(j) + `</section>`;
     h += `<section><h2 class="section-titre">Les trois jours</h2>${carteJours(x => x.date < j.date ? 'passe' : x === j ? 'ajd' : '')}</section>`;
   } else {
-    h += `<section><h2 class="section-titre">Nos trois jours</h2>${carteJours()}</section>`;
-    if (ph === 'avant') h += `<section><h2 class="section-titre">On sera quatre</h2><div class="bloc nous">
+    h += `<section><h2 class="section-titre">Les trois jours</h2>${carteJours()}</section>`;
+    if (ph === 'avant') h += `<section><h2 class="section-titre">Les voyageurs</h2><div class="bloc voyageurs">
       <div class="visages" aria-hidden="true"><i style="background:#b94d23">B</i><i style="background:#3f6b3a">A</i><i style="background:#2f5f8a">L</i><i style="background:#8a3f7a">M</i></div>
-      <p class="petit">Léonard et Mélissa découvrent Rome et nous attendent depuis jeudi (<a href="#/programme/jeudi">leur jeudi</a>). Benoît et Astrid, habitués, jouent les guides.</p></div></section>`;
+      <p class="petit"><b>Léonard et Mélissa</b> : du jeudi 10 (<a href="#/programme/jeudi">leur jeudi</a>) au dimanche 13, vol à 10:00.<br><b>Benoît et Astrid</b> : du vendredi 11 à 11:15 au dimanche 13 à 18:05.</p></div></section>`;
   }
-  h += `<section><h2 class="section-titre">Ce qui nous attend</h2><div class="reperes">
+  h += `<section><h2 class="section-titre">Repères</h2><div class="reperes">
       <div><b>13° / 4°</b><span>jour / nuit</span></div><div><b>16 h 40</b><span>coucher du soleil</span></div><div><b>≈ ${Math.round(kmPied / 1000)} km</b><span>à pied, ven. et sam.</span></div></div></section>
     <section class="boutons"><a class="btn large" href="#/carte">${ICO.carte}La carte</a><a class="btn large" href="#/pratique">Vols et hôtels</a></section></div>`;
   main.innerHTML = h;
@@ -354,7 +357,7 @@ PAGES.programme = (jid, i) => {
   const cours = etapeEnCours();
   const idx = JOURS.indexOf(j), prec = JOURS[idx - 1], suiv = JOURS[idx + 1];
   main.innerHTML = `<div class="page">${selecteurJours(j)}
-    <div class="jour-tete"><h2>${esc(j.titre)}</h2><p>${esc(j.chapo)}</p></div>
+    <div class="jour-tete"><h2>${esc(j.titre)}</h2><p>${esc(j.resume)}</p></div>
     <ol class="etapes">${j.etapes.map((e, k) => `<li class="etape ${e.type} ${cours && cours.jour === j && cours.i === k ? 'maintenant' : ''}" id="e${k}">
       <div class="heure">${e.h || ''}</div>
       <div class="carte-etape" data-etape="${j.id}/${k}">${htmlVariantes(e)}<div class="corps-etape">${corpsEtape(j, k, 0)}</div></div></li>`).join('')}</ol>
@@ -364,7 +367,7 @@ PAGES.programme = (jid, i) => {
     </nav>
     <a class="btn" href="#/carte/${j.id}">${ICO.carte}Voir ${j.nom.toLowerCase()} sur la carte</a></div>`;
   brancherVariantes(main);
-  return {titre: j.titre.split(',')[0] + ' ' + rome(j.date).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', timeZone: 'Europe/Rome'}), ariane: [['Programme', null]], onglet: 'programme'};
+  return {titre: j.titre, ariane: [['Programme', null]], onglet: 'programme'};
 };
 function pageEtape(j, i) {
   const e = j.etapes[i]; if (!e) return pageIntrouvable();
@@ -398,7 +401,7 @@ PAGES.carte = (filtre = 'tout', viser) => {
     <div class="filtres" role="group" aria-label="Filtrer par jour">${[['tout', 'Tout'], ...JOURS.map(x => [x.id, x.nom])].map(([id, nom]) =>
       `<button type="button" data-f="${id}" aria-pressed="${id === filtre}">${id !== 'tout' ? `<i style="background:${COULEUR_JOUR[id]}"></i>` : ''}${nom}</button>`).join('')}</div>
     <div id="grande-carte" role="region" aria-label="Carte de Rome"></div>
-    <p class="petit doux" style="padding:10px 14px 0;max-width:720px;margin:0 auto">${j ? `Les étapes de ${j.nom.toLowerCase()} sont numérotées dans l’ordre de passage. Les traits montrent nos déplacements.` : 'Toutes nos adresses. Couleur = le jour où l’on y passe. Choisissez un jour pour voir l’ordre de passage.'}</p>
+    <p class="petit doux" style="padding:10px 14px 0;max-width:720px;margin:0 auto">${j ? `Étapes de ${j.nom.toLowerCase()} numérotées dans l’ordre de passage ; les traits montrent les déplacements.` : 'Toutes les adresses. Couleur = jour de passage. Choisir un jour pour voir l’ordre de passage.'}</p>
     <ol class="liste-carte">${affiches.map((id, k) => { const l = LIEUX[id]; return `<li><button type="button" data-id="${id}">
       <span class="num" style="background:${couleur(id)}">${j ? k + 1 : ''}</span><span><b>${esc(l.nom)}</b><small>${esc(CATS[l.cat])}${quand(id) ? ' · ' + esc(quand(id)) : ''}</small></span></button></li>`; }).join('')}</ol></div>`;
 
@@ -427,7 +430,7 @@ let rechercheLieux = '', catLieux = 'tout';
 const sansAccents = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const rangPassage = id => { const p = (PASSAGES[id] || [])[0]; if (!p) return 1e9; return JOURS.indexOf(p.jour) * 1e5 + (p.h ? +p.h.replace(':', '') : 0) + (p.label ? 5e4 : 0); };
 PAGES.lieux = () => {
-  const cats = [['tout', 'Tout'], ['monument', 'Monuments'], ['musee', 'Musées'], ['chemin', 'En chemin'], ['quartier', 'Quartiers'], ['resto', 'Tables'], ['hotel', 'Hôtels'], ['transport', 'Transports']];
+  const cats = [['tout', 'Tout'], ['monument', 'Monuments'], ['musee', 'Musées'], ['chemin', 'En chemin'], ['quartier', 'Quartiers'], ['resto', 'Tables'], ['adresse', 'Adresses'], ['hotel', 'Hôtels'], ['transport', 'Transports']];
   main.innerHTML = `<div class="page page-lieux">
     <div class="recherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       <input type="search" id="q" placeholder="Un lieu, une œuvre, un quartier…" aria-label="Chercher un lieu" value="${esc(rechercheLieux)}" autocomplete="off"></div>
@@ -439,7 +442,7 @@ PAGES.lieux = () => {
       .sort((a, b) => rangPassage(a.id) - rangPassage(b.id));
     $('#compte').textContent = `${l.length} lieu${l.length > 1 ? 'x' : ''}`;
     $('#cartes-lieux').innerHTML = l.length ? l.map(x => { const p = (PASSAGES[x.id] || []).map(p => `${p.jour.court} ${p.h || ''}${p.label ? ` (${p.label})` : ''}`.trim());
-      return `<a class="carte-lieu" href="#/lieu/${x.id}"><div class="meta">${esc(CATS[x.cat])}${p.length ? ' · ' + esc(p.slice(0, 3).join(' · ')) : ''}</div><h3>${esc(x.nom)}</h3><p>${esc(x.resume)}</p></a>`; }).join('')
+      return `<a class="carte-lieu" href="#/lieu/${x.id}"><div class="meta">${esc(sousTitre(x))}${p.length ? ' · ' + esc(p.slice(0, 3).join(' · ')) : ''}</div><h3>${esc(x.nom)}</h3><p>${esc(x.resume)}</p></a>`; }).join('')
       : '<p class="vide-msg">Aucun lieu ne correspond.</p>';
   };
   dessiner();
@@ -453,9 +456,9 @@ PAGES.lieu = id => {
   const l = LIEUX[id]; if (!l) return pageIntrouvable();
   const p = PASSAGES[id] || [];
   main.innerHTML = `<article class="page fiche">
-    <div class="fiche-tete"><div class="cat">${esc(CATS[l.cat])}</div><h2>${esc(l.nom)}</h2><p>${esc(l.resume)}</p></div>
+    <div class="fiche-tete"><div class="cat">${esc(sousTitre(l))}</div><h2>${esc(l.nom)}</h2><p>${esc(l.resume)}</p></div>
     <div class="boutons"><a class="btn plein large" href="${plansLieu(l)}" target="_blank" rel="noopener">${ICO.plans}Ouvrir dans Plans</a>${l.horsCarte ? '' : `<a class="btn large" href="#/carte/tout/${id}">${ICO.carte}Sur la carte</a>`}</div>
-    ${p.length ? `<section class="passages"><h3>Quand on y passe</h3><ul>${p.map(x => `<li><a href="${lienEtape(x.jour, x.i)}"><b>${x.jour.court} ${x.h || ''}</b><span>${esc(x.titre)} ${x.label ? `<i>· ${esc(x.label)}</i>` : ''}${x.enChemin ? ' <i>· en chemin</i>' : ''}</span></a></li>`).join('')}</ul></section>` : ''}
+    ${p.length ? `<section class="passages"><h3>Au programme</h3><ul>${p.map(x => `<li><a href="${lienEtape(x.jour, x.i)}"><b>${x.jour.court} ${x.h || ''}</b><span>${esc(x.titre)} ${x.label ? `<i>· ${esc(x.label)}</i>` : ''}${x.enChemin ? ' <i>· en chemin</i>' : ''}</span></a></li>`).join('')}</ul></section>` : ''}
     ${l.regarder ? `<section class="regarder"><h3>À regarder</h3><p>${esc(l.regarder)}</p></section>` : ''}
     ${l.creuser ? `<section class="creuser"><h3>Pour creuser</h3>${l.creuser.map(x => `<p>${esc(x)}</p>`).join('')}</section>` : ''}
     ${l.pratique || l.url ? `<section class="infos bloc"><h3>Infos pratiques</h3>${l.pratique ? `<p>${esc(l.pratique)}</p>` : ''}${l.url ? `<p style="margin-top:10px"><a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${ICO.lien}${esc(l.urlNom || 'Site officiel')}</a></p>` : ''}</section>` : ''}
@@ -488,6 +491,8 @@ async function demarrer() {
     [e, ...(e.variantes || [])].forEach((x, k) => {
       const label = k ? x.label : null;
       (x.lieux || []).forEach(id => noter(id, x, label));
+      (x.tables || []).forEach(id => noter(id, x, label ? label + ', autre table' : 'autre table'));
+      (x.adresses || []).forEach(id => noter(id, x, label ? label + ', à côté' : 'à côté'));
       (x.enChemin || []).forEach(c => noter(c.lieu, x, label, true, c.h));
     });
   }));

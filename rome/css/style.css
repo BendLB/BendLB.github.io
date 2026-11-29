@@ -93,13 +93,13 @@ img,svg{display:block}
 .jour .date{text-align:center;border-radius:12px;padding:7px 0 6px;background:var(--voile)}
 .jour .date b{display:block;font:600 24px/1 var(--serif)}
 .jour .date span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--doux)}
-.jour h3{font:600 17px/1.25 var(--serif)}
+.jour h3{font:600 15px/1.35 var(--sans)}
 .jour p{font-size:14px;color:var(--doux);line-height:1.35}
 .jour .fl{color:var(--terre);font-size:24px}
 .jour.passe{opacity:.55}
 .jour.ajd .date{background:var(--terre);color:#fff}
 .jour.ajd .date span{color:#fff}
-.nous{display:flex;gap:14px;align-items:center}
+.voyageurs{display:flex;gap:14px;align-items:center}
 .visages{display:flex;flex:none}
 .visages i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:650 15px var(--sans);font-style:normal;color:#fff;border:2px solid var(--carte);margin-left:-9px}
 .visages i:first-child{margin-left:0}
@@ -161,14 +161,14 @@ img,svg{display:block}
 .carte-etape h3{font:600 18px/1.25 var(--serif);margin:5px 0 3px}
 .carte-etape h3 a{color:inherit;text-decoration:none}
 .carte-etape p.texte{color:var(--doux);font-size:15px}
-.variantes{display:flex;gap:6px;margin:10px 0 2px;overflow-x:auto;scrollbar-width:none}
+.variantes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
 .variantes button{flex:none;min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid var(--ligne);background:var(--fond);font-size:14px;font-weight:600;cursor:pointer}
 .variantes button[aria-pressed="true"]{background:var(--texte);border-color:var(--texte);color:var(--fond)}
 .variantes button.pluie[aria-pressed="true"]{background:var(--bleu);border-color:var(--bleu)}
 .lieux-mini{display:grid;gap:6px;margin-top:10px}
 .lieu-mini{display:flex;align-items:stretch;border:1px solid var(--ligne);border-radius:12px;overflow:hidden;background:var(--carte)}
 .lieu-mini a{display:flex;align-items:center;min-height:44px;padding:6px 12px;text-decoration:none;color:var(--texte);font-weight:600;font-size:15px}
-.lieu-mini a.nom{flex:1}
+.lieu-mini a.nom{flex:1;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.25}
 .lieu-mini a.nom small{display:block;font-weight:400;color:var(--doux);font-size:12.5px}
 .lieu-mini a.plans{color:var(--terre);border-left:1px solid var(--ligne);font-size:14px;gap:4px}
 .lieu-mini a.plans svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
@@ -288,3 +288,4 @@ img,svg{display:block}
 .vide-msg{padding:30px 0;text-align:center;color:var(--doux)}
 .maj{z-index:1500;position:fixed;left:12px;right:12px;bottom:calc(var(--onglets) + 10px);z-index:60;background:var(--texte);color:var(--fond);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14.5px}
 .maj button{border:0;border-radius:10px;padding:8px 12px;background:var(--terre);color:#fff;font-weight:650}
+.sous-liste{font:650 11.5px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--doux);margin:14px 0 -2px}
