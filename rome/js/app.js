@@ -301,7 +301,7 @@ PAGES.accueil = () => {
   } else if (ph === 'pendant') {
     const num = JOURS.filter(x => !x.prologue).indexOf(j) + 1;
     h += `<div class="sur">Jour ${num} sur 3 · ${esc(DATE_LONGUE(j))}</div><h1 class="roma">Roma</h1>
-      <p class="accroche">${esc({vendredi: 'Arrivée à Fiumicino à 11:15, puis Monti.', samedi: 'Coucher du soleil vers 16:40 : Trevi s’illumine juste après.', dimanche: 'Ostia Antica, puis le vol de 18:05.'}[j.id])}</p>`;
+      <p class="accroche">${esc({vendredi: 'Arrivée à Fiumicino à 11:15, puis Monti.', samedi: 'Villa Médicis à 15:00, puis le coucher du soleil au Pincio vers 16:40.', dimanche: 'Ostia Antica, puis le vol de 18:05.'}[j.id])}</p>`;
   } else {
     h += `<div class="sur">11–13 décembre 2026</div><h1 class="roma">Grazie, Roma</h1><p class="accroche">Le week-end est fini ; le guide reste là pour les souvenirs.</p>`;
   }
